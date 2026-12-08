@@ -172,6 +172,21 @@ tosvg() {
     rsvg-convert "$1" -o "${filename}.png"
 }
 
+#decode a QR image: decodeqr [file.png] (default ~/Desktop/qr.png). Prints the secret= value if present, else the full contents.
+decodeqr() {
+    local img="${1:-/Users/$USER/Desktop/qr.png}"
+    [[ -f "$img" ]] || { echo "❌ Not found: $img"; return 1; }
+    local data
+    data=$(zbarimg --raw -q "$img") || { echo "❌ No QR code found in $img"; return 1; }
+    local secret
+    secret=$(printf '%s' "$data" | sed -n 's/.*[?&]secret=\([^&]*\).*/\1/p')
+    if [[ -n "$secret" ]]; then
+        echo "$secret"
+    else
+        echo "$data"
+    fi
+}
+
 #SSH
 alias sshconf='code ~/.ssh/config' #load ssh keys so you do not have to type passphrase
 alias sshsysconf='code /private/etc/ssh/ssh_config'
