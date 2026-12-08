@@ -172,10 +172,11 @@ tosvg() {
     rsvg-convert "$1" -o "${filename}.png"
 }
 
-#decode a QR image: decodeqr [file.png] (default ~/Desktop/qr.png). Prints the secret= value if present, else the full contents.
+#decode a QR image: decodeqr [file.png] (default ~/Desktop/qr.png; a bare name not found here is looked up on the Desktop). Prints the secret= value if present, else the full contents.
 decodeqr() {
-    local img="${1:-/Users/$USER/Desktop/qr.png}"
-    [[ -f "$img" ]] || { echo "❌ Not found: $img"; return 1; }
+    local img="${1:-qr.png}"
+    [[ -f "$img" ]] || img="/Users/$USER/Desktop/$img"
+    [[ -f "$img" ]] || { echo "❌ Not found: ${1:-qr.png} (here or on the Desktop)"; return 1; }
     local data
     data=$(zbarimg --raw -q "$img") || { echo "❌ No QR code found in $img"; return 1; }
     local secret
